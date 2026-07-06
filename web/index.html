@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Crossings — Puget Sound, live</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="map"></div>
+
+  <header id="hud" class="panel">
+    <h1>Crossings</h1>
+    <p class="sub">everything crossing Puget Sound, in real time</p>
+
+    <div class="counts">
+      <div class="count">
+        <span class="dot plane"></span>
+        <span class="num" id="count-plane">0</span>
+        <span class="label">aircraft</span>
+      </div>
+      <div class="count">
+        <span class="dot ferry"></span>
+        <span class="num" id="count-ferry">0</span>
+        <span class="label">ferries</span>
+      </div>
+    </div>
+
+    <div class="toggles">
+      <label><input type="checkbox" id="toggle-plane" checked /> aircraft</label>
+      <label><input type="checkbox" id="toggle-ferry" checked /> ferries</label>
+      <label><input type="checkbox" id="toggle-trail" checked /> trails</label>
+    </div>
+
+    <div class="feeds" id="feeds"></div>
+
+    <div class="region">Puget Sound · 47.7°N 122.5°W</div>
+
+    <footer class="meta">
+      <span id="conn" class="conn">connecting…</span>
+      <span id="clock" class="clock"></span>
+    </footer>
+  </header>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="/app.js"></script>
+</body>
+</html>

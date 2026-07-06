@@ -1,0 +1,159 @@
+:root {
+  --plane: #f0b866;
+  --ferry: #5ec7d6;
+  --ink: #e8e6e0;
+  --muted: #8a9099;
+  --panel: rgba(16, 18, 22, 0.86);
+  --line: rgba(255, 255, 255, 0.09);
+  --live: #7bd88f;
+  --stale: #e0b155;
+  --dead: #5a5f66;
+  --serif: Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+}
+
+html, body { margin: 0; height: 100%; background: #0b0d10; }
+#map { position: absolute; inset: 0; z-index: 0; }
+
+/* Dark map, muted controls */
+.leaflet-container { background: #0b0d10; }
+.leaflet-control-zoom a {
+  background: var(--panel); color: var(--ink);
+  border-color: var(--line);
+}
+.leaflet-control-attribution {
+  background: rgba(16, 18, 22, 0.7) !important;
+  color: var(--muted) !important;
+  font-family: var(--mono); font-size: 10px;
+}
+.leaflet-control-attribution a { color: var(--muted) !important; }
+
+/* HUD */
+.panel {
+  position: absolute; z-index: 400;
+  top: 18px; left: 18px; width: 232px;
+  padding: 18px 18px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+}
+
+#hud h1 {
+  margin: 0; font-family: var(--serif);
+  font-weight: 500; font-size: 27px; letter-spacing: 0.3px;
+}
+#hud .sub {
+  margin: 2px 0 16px; font-family: var(--serif);
+  font-style: italic; font-size: 13px; color: var(--muted);
+  line-height: 1.35;
+}
+
+.counts { display: flex; gap: 22px; margin-bottom: 16px; }
+.count { display: flex; align-items: baseline; gap: 6px; }
+.count .num {
+  font-family: var(--mono); font-size: 22px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.count .label {
+  font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--muted);
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; align-self: center; }
+.dot.plane { background: var(--plane); }
+.dot.ferry { background: var(--ferry); }
+
+.toggles {
+  display: flex; flex-wrap: wrap; gap: 6px 14px;
+  margin-bottom: 14px; padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.toggles label {
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  display: flex; align-items: center; gap: 5px; cursor: pointer;
+}
+.toggles input { accent-color: var(--ferry); margin: 0; }
+
+.feeds { display: flex; flex-direction: column; gap: 7px; }
+.feed {
+  display: grid; grid-template-columns: 10px 1fr auto;
+  align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px;
+}
+.feed .fdot { width: 7px; height: 7px; border-radius: 50%; }
+.feed .fdot.live { background: var(--live); box-shadow: 0 0 6px var(--live); }
+.feed .fdot.stale { background: var(--stale); }
+.feed .fdot.dead { background: var(--dead); }
+.feed .fname { color: var(--ink); }
+.feed .fcount { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.region {
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.6px;
+  color: var(--muted);
+}
+.meta {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 9px;
+  font-family: var(--mono); font-size: 10px; color: var(--muted);
+}
+.conn::before {
+  content: "● "; color: var(--stale);
+  display: inline-block; /* isolate the pulse to the dot */
+}
+.conn.on::before {
+  color: var(--live);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+.conn.off::before { content: "● "; color: #d16b6b; }
+.clock { font-variant-numeric: tabular-nums; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conn.on::before { animation: none; }
+}
+
+/* Vehicle markers. Position and heading are driven every frame by the JS
+   dead-reckoning loop, so there are no CSS transitions on transform here —
+   the smoothness is the 60fps loop, not a tween. */
+.leaflet-marker-icon { transition: none; }
+.vehicle { will-change: transform; cursor: pointer; }
+.vehicle svg { display: block; overflow: visible; }
+.vehicle svg path {
+  stroke: rgba(0, 0, 0, 0.5); stroke-width: 0.5;
+  paint-order: stroke;
+}
+.vehicle.plane svg { filter: drop-shadow(0 0 3.5px rgba(240, 184, 102, 0.6)); }
+.vehicle.ferry svg { filter: drop-shadow(0 0 3.5px rgba(94, 199, 214, 0.6)); }
+.vehicle.plane svg path { fill: var(--plane); }
+.vehicle.ferry svg path { fill: var(--ferry); }
+.vehicle.ground { opacity: 0.4; }
+
+/* Hover lifts the vehicle and brightens its glow. */
+.leaflet-marker-icon:hover { z-index: 1000 !important; }
+.leaflet-marker-icon:hover .vehicle.plane svg { filter: drop-shadow(0 0 9px rgba(240, 184, 102, 1)); }
+.leaflet-marker-icon:hover .vehicle.ferry svg { filter: drop-shadow(0 0 9px rgba(94, 199, 214, 1)); }
+
+/* Popup */
+.leaflet-popup-content-wrapper {
+  background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px;
+  backdrop-filter: blur(6px);
+}
+.leaflet-popup-tip { background: var(--panel); }
+.leaflet-popup-content { margin: 11px 13px; font-family: var(--mono); font-size: 11.5px; }
+.pop-name { font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+.pop-name.plane { color: var(--plane); }
+.pop-name.ferry { color: var(--ferry); }
+.pop-row { color: var(--muted); line-height: 1.5; }
+.pop-row b { color: var(--ink); font-weight: 500; }
+
+@media (max-width: 560px) {
+  .panel { width: calc(100vw - 36px); }
+}
